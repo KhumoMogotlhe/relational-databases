@@ -125,4 +125,83 @@ WHERE name = 'Gino';
 A table can only have one primamry key. 
 Values in the primary key cannot be NULL
 And you just need to add PRIMARY KEY after the data type
-    
+To make a column the primary key of your table, add PRIMARY KEY after the data type 
+```
+CREATE TABLE students (
+  student_id SERIAL PRIMARY KEY,
+  name VARCHAR(100)
+);
+```
+A composite primary key is for when a table doesn't have a single unique column to identify the row. In this case, you can use a combination of two or more columns as the primary key that, together, are unique.
+
+```
+CREATE TABLE table_name (
+  column1 data_type column_constraint,
+  column2 data_type column_constraint,
+  column3 data_type column_constraint,
+  ...
+  PRIMARY KEY (column1, column2)
+);
+```
+
+Now, __FOREIGN KEYS__ are a set of columns in a table taht references the primary key of another table. 
+
+```
+CREATE TABLE customers (
+  customer_id SERIAL PRIMARY KEY,
+  first_name VARCHAR(100) NOT NULL,
+  ...
+);
+
+CREATE TABLE orders (
+  order_id SERIAL PRIMARY KEY,
+  customer_id INTEGER,
+  ...
+  FOREIGN KEY (customer_id) REFERENCES customers(customer_id)
+);
+```
+
+The primary key of the customers table is customer_id and the primary key of the orders table is order_id.
+
+But notice that there is also a customer_id column in the orders table.
+
+Why are we storing customer information in the orders table?
+
+We do this to create a relationship between the customers and orders tables. Each order will store the ID of the customer who submitted it.
+
+To create the relationship between the tables, we will make the customer_id column in the orders table a foreign key that references the customer_id column in the customers table:
+
+```
+FOREIGN KEY (customer_id) REFERENCES customers(customer_id)
+```
+
+#### What Are the Different Types of Relationships in a Relational Database?
+
+FIVE MAIN TYPES OF RELATIONS:
+
+- one-to-one
+    - when each record in the first table can be associated with at most one record in the second table and vice versa.
+- one-to-many
+    - when one record in a table can be related to one or more records in another table
+- many-to-one
+    - like many orders can be related to one person 
+- many-to-many
+    - when a record in a table can be related to multiple records in another table and vice versa.
+    - Implementing this type of relationship is a little bit more complex because the relational model at its core doesn't support many-to-many relationships directly.
+
+        To handle this, you would usually create an intermediate table, also known as a junction table.
+
+        This table solves these initial limitations by transforming the many-to-many relationship into two one-to-many relationships.
+        It creates a one-to-many relationship between the first table and the junction table and a one-to-many relationship between the second table and the junction table.
+- and self-referencing relationships(recursive relationships)
+
+#### What Are the Different Ways to Join Tables?
+
+There are several variants of the JOIN operation, including:
+
+- INNER JOIN - filters the result to include only rows where the values in the joining columns that you specify are equal in both tables. 
+- FULL OUTER JOIN - returns all rows from both tables.
+- LEFT OUTER JOIN - used to get all the records from the left table and the matching information from the right table for each row of the left table.
+- RIGHT OUTER JOIN - we get all the records from the right table and the matching information from the left table for each row of the right table.
+- SELF JOIN - allows you to join the table with itself. You can think of it as joining two copies of the same table. This is helpful for comparing different rows within the same table.
+- CROSS JOIN - joins every row from the first table with every row of the second table. Therefore, it generates all possible row combinations. This operation doesn't need any conditions to join the tables.
